@@ -14,6 +14,8 @@ protected by `proxy.ts` and re-checks the session before querying D1.
 
 ## Layout
 
+- The dashboard layout owns the header and bottom tabs through
+  `DashboardShell`; the catalog page only renders its content.
 - **Mobile:** fixed bottom tabs, a filter card above the list, alphabetical
   sticky letter headers and single-column rows. Rows show the original key and,
   when a director is selected, the comparison `original → director`. Tapping a
