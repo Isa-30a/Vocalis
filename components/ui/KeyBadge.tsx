@@ -17,20 +17,14 @@ export function KeyBadge({
     <span
       title={`${musicalKey.note} (${musicalKey.symbol})`}
       className={[
-        "inline-flex items-center gap-1 rounded-lg border font-mono font-semibold leading-none",
-        size === "sm" ? "px-2 py-1 text-xs" : "px-2.5 py-1.5 text-sm",
-        active
-          ? "border-primary bg-primary text-primary-content"
-          : "border-base-300 bg-base-100 text-base-content/80",
+        "badge gap-1 font-mono font-semibold",
+        size === "sm" ? "badge-md" : "badge-lg",
+        active ? "badge-primary" : "badge-outline",
         className,
       ].join(" ")}
     >
       <span>{musicalKey.note}</span>
-      <span
-        className={
-          active ? "text-primary-content/70" : "text-base-content/40"
-        }
-      >
+      <span className={active ? "opacity-70" : "opacity-50"}>
         {musicalKey.symbol}
       </span>
     </span>

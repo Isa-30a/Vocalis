@@ -90,7 +90,7 @@ function KeyComparison({
     return (
       <span
         title={title}
-        className="inline-flex h-6 min-w-9 items-center justify-center rounded-lg border border-dashed border-base-300 px-2 text-xs text-base-content/35"
+        className="badge badge-dash h-6 min-w-9 font-mono text-base-content/40"
       >
         <span className="sr-only">{title}</span>
         <span aria-hidden="true">—</span>
@@ -103,12 +103,10 @@ function KeyComparison({
       <span className="sr-only">{title}</span>
       <span
         aria-hidden="true"
-        className="inline-flex items-center gap-1 rounded-lg border border-base-300 bg-base-100 px-2 py-1 font-mono text-xs leading-none"
+        className="badge badge-ghost badge-lg gap-1 px-2 font-mono"
       >
         <span className="text-base-content/50">{originalKey?.note ?? "—"}</span>
-        <span className="text-[10px] text-base-content/30">
-          {same ? "=" : "→"}
-        </span>
+        <span className="text-[10px] opacity-40">{same ? "=" : "→"}</span>
         <span className="font-semibold text-primary">
           {directorKey?.note ?? "—"}
         </span>
