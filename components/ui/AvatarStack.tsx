@@ -12,7 +12,7 @@ const toneClasses: Record<AvatarTone, string> = {
 
 type AvatarProps = {
   member: Member;
-  size?: "sm" | "md";
+  size?: "xs" | "sm" | "md";
 };
 
 export function Avatar({ member, size = "md" }: AvatarProps) {
@@ -21,7 +21,11 @@ export function Avatar({ member, size = "md" }: AvatarProps) {
       aria-hidden="true"
       className={[
         "grid shrink-0 place-items-center rounded-full font-semibold",
-        size === "sm" ? "h-8 w-8 text-[10px]" : "h-10 w-10 text-xs",
+        size === "xs"
+          ? "h-5 w-5 text-[8px]"
+          : size === "sm"
+            ? "h-8 w-8 text-[10px]"
+            : "h-10 w-10 text-xs",
         toneClasses[member.tone],
       ].join(" ")}
     >
