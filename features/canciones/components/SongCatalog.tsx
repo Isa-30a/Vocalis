@@ -1,7 +1,7 @@
 "use client";
 
 import { useDeferredValue, useMemo, useState } from "react";
-import { AudioLines, ListFilter, Search, X } from "lucide-react";
+import { ListFilter, Search, X } from "lucide-react";
 import type { Member } from "@features/equipo/types";
 import { Avatar } from "@ui/AvatarStack";
 import type { Song } from "../types";
@@ -14,7 +14,6 @@ import {
   getSongKey,
   groupSongsByLetter,
   normalizeSearch,
-  songHasKeyVariation,
   songMatchesSearch,
   UNKNOWN_ARTIST,
 } from "../catalog";
@@ -31,7 +30,6 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
   const [directorId, setDirectorId] = useState<string | null>(null);
   const [artist, setArtist] = useState("all");
   const [keyNote, setKeyNote] = useState("all");
-  const [onlyVariations, setOnlyVariations] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const memberById = useMemo(
@@ -78,21 +76,9 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
           return false;
         }
 
-        if (onlyVariations && !songHasKeyVariation(song, directorId)) {
-          return false;
-        }
-
         return true;
       }),
-    [
-      songs,
-      normalizedQuery,
-      memberById,
-      artist,
-      keyNote,
-      directorId,
-      onlyVariations,
-    ],
+    [songs, normalizedQuery, memberById, artist, keyNote, directorId],
   );
 
   const groups = useMemo(
@@ -101,17 +87,13 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
   );
 
   const hasFilters =
-    query.trim().length > 0 ||
-    artist !== "all" ||
-    keyNote !== "all" ||
-    onlyVariations;
+    query.trim().length > 0 || artist !== "all" || keyNote !== "all";
 
   function clearFilters() {
     setQuery("");
     setDirectorId(null);
     setArtist("all");
     setKeyNote("all");
-    setOnlyVariations(false);
     setExpandedId(null);
   }
 
@@ -242,7 +224,7 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
           )}
         </p>
 
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
           <label className="sr-only" htmlFor="catalog-artist">
             Filtrar por artista
           </label>
@@ -250,7 +232,7 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
             id="catalog-artist"
             value={artist}
             onChange={(event) => setArtist(event.target.value)}
-            className="col-span-2 h-11 w-full max-w-full rounded-full border border-base-300 bg-base-100 px-3 pr-8 text-sm font-medium text-base-content/70 focus:border-primary sm:col-span-1 sm:w-auto"
+            className="h-11 w-full max-w-full rounded-full border border-base-300 bg-base-100 px-3 pr-8 text-sm font-medium text-base-content/70 focus:border-primary sm:w-auto"
           >
             <option value="all">Todos los artistas</option>
             {artists.map((currentArtist) => (
@@ -267,7 +249,7 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
             id="catalog-key"
             value={keyNote}
             onChange={(event) => setKeyNote(event.target.value)}
-            className="h-11 w-full max-w-full rounded-full border border-base-300 bg-base-100 px-2.5 pr-6 text-sm font-medium text-base-content/70 focus:border-primary sm:w-auto sm:px-3 sm:pr-8"
+            className="h-11 w-full max-w-full rounded-full border border-base-300 bg-base-100 px-3 pr-8 text-sm font-medium text-base-content/70 focus:border-primary sm:w-auto"
           >
             <option value="all">Todos los tonos</option>
             {keys.map((key) => (
@@ -276,35 +258,6 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
               </option>
             ))}
           </select>
-
-          <button
-            type="button"
-            aria-pressed={onlyVariations}
-            aria-label={
-              activeDirector
-                ? `Mostrar solo canciones donde ${activeDirector.name} cambia el tono`
-                : "Mostrar solo canciones con cambios de tono"
-            }
-            title={
-              activeDirector
-                ? `Solo canciones donde ${activeDirector.name} cambia el tono`
-                : "Solo canciones donde algún director cambia el tono"
-            }
-            onClick={() => setOnlyVariations((current) => !current)}
-            className={[
-              "inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border px-4 text-sm font-semibold transition sm:w-auto",
-              onlyVariations
-                ? "border-primary bg-primary/10 text-primary"
-                : "border-base-300 bg-base-100 text-base-content/60 hover:border-primary/40 hover:text-base-content",
-            ].join(" ")}
-          >
-            <AudioLines
-              className="h-4 w-4"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
-            Cambia tono
-          </button>
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
