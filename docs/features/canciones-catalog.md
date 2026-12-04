@@ -28,8 +28,6 @@ protected by `proxy.ts` and re-checks the session before querying D1.
 - **Comparar con** chips add a director's key next to the original key, e.g.
   `Do → Re`. The original key never disappears.
 - Artist and key selects narrow the list.
-- **Cambia tono** keeps songs where the selected director changes the key;
-  with Original selected it keeps songs where any director changes it.
 - **Limpiar filtros** resets every control and the expanded row.
 
 ## Accessibility
