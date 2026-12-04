@@ -20,7 +20,9 @@ const parts = readdirSync(seedDir)
 for (const part of parts) {
   const sql = readFileSync(join(seedDir, part), "utf8");
 
-  execFileSync("npx", ["cf", "d1", "query", databaseId, "--sql", sql], {
+  // Keep the SQL in the same argument as the flag: the files start with a
+  // comment, and a separate `--sql` followed by `-- ...` is parsed as options.
+  execFileSync("npx", ["cf", "d1", "query", databaseId, `--sql=${sql}`], {
     stdio: "inherit",
     cwd: root,
   });
