@@ -1,6 +1,4 @@
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
-import { auth } from "@/auth";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { TeamCard } from "@features/equipo/components/TeamCard";
 import { ServiceHero } from "@features/inicio/components/ServiceHero";
@@ -8,21 +6,18 @@ import { Welcome } from "@features/inicio/components/Welcome";
 import { getHomeData } from "@features/inicio/data/home";
 import { SetlistCard } from "@features/setlists/components/SetlistCard";
 import { formatTotalMinutes } from "@features/setlists/utils";
+import { requireUser } from "@/lib/session";
 import { getFirstName } from "@/lib/user";
 
 async function DashboardContent() {
-  const session = await auth();
-  if (!session?.user) {
-    redirect("/login?callbackUrl=/dashboard");
-  }
-
-  const firstName = getFirstName(session.user);
+  const user = await requireUser("/dashboard");
+  const firstName = getFirstName(user);
   const homeData = await getHomeData();
   const totalMinutes = formatTotalMinutes(homeData.totalDurationSeconds);
 
   return (
     <div className="min-h-screen">
-      <AppHeader user={session.user} />
+      <AppHeader user={user} />
 
       <main
         id="contenido"
