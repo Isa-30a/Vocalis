@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -107,6 +107,27 @@ async function execute(
   }
 }
 
+async function applySqlDir(
+  base: string,
+  databaseId: string,
+  relativeDir: string,
+): Promise<void> {
+  const dir = join(root, relativeDir);
+
+  if (!existsSync(dir)) {
+    return;
+  }
+
+  const parts = readdirSync(dir)
+    .filter((file) => file.endsWith(".sql"))
+    .sort();
+
+  for (const part of parts) {
+    await execute(base, databaseId, readFileSync(join(dir, part), "utf8"));
+    console.log(`Applied ${relativeDir}/${part}`);
+  }
+}
+
 const base = await findDevServer();
 const databaseId = await findDatabaseId(base);
 
@@ -165,14 +186,7 @@ for (const migration of migrations) {
   console.log(`Applied ${migration}`);
 }
 
-const seedDir = join(root, "db", "seed-data");
-const seedParts = readdirSync(seedDir)
-  .filter((file) => file.endsWith(".sql"))
-  .sort();
-
-for (const part of seedParts) {
-  await execute(base, databaseId, readFileSync(join(seedDir, part), "utf8"));
-  console.log(`Applied db/seed-data/${part}`);
-}
+await applySqlDir(base, databaseId, "db/seed-data");
+await applySqlDir(base, databaseId, "db/seed-local");
 
 console.log(`Local database ready at ${base} (${databaseId}).`);
