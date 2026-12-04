@@ -19,8 +19,8 @@ protected by `proxy.ts` and re-checks the session before querying D1.
   when a director is selected, the comparison `original → director`. Tapping a
   row expands its detail panel.
 - **Tablet and desktop:** navigation moves to the header, the shell widens to
-  `max-w-6xl`, and each row adds a visible director column with avatars, names
-  and the key variation badge.
+  `max-w-6xl`, and each row adds a visible director column with avatars and
+  names.
 
 ## Filters
 
