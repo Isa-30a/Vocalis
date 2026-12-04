@@ -1,4 +1,4 @@
-import { AudioLines, ChevronDown, Clock, Home } from "lucide-react";
+import { ChevronDown, Clock, Home } from "lucide-react";
 import type { Member } from "@features/equipo/types";
 import { Avatar } from "@ui/AvatarStack";
 import { KeyBadge } from "@ui/KeyBadge";
@@ -8,7 +8,6 @@ import {
   getArtistLabel,
   getSongKey,
   keysDiffer,
-  songHasKeyVariation,
   type SongDirector,
 } from "../catalog";
 
@@ -22,11 +21,9 @@ type SongRowProps = {
 
 function DirectorStack({
   directors,
-  variation,
   showNames = false,
 }: {
   directors: SongDirector[];
-  variation: boolean;
   showNames?: boolean;
 }) {
   if (directors.length === 0) {
@@ -63,16 +60,6 @@ function DirectorStack({
         >
           {visibleNames.join(", ")}
           {directors.length > 2 ? ` +${directors.length - 2}` : ""}
-        </span>
-      ) : null}
-      {variation ? (
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-secondary">
-          <AudioLines
-            className="h-2.5 w-2.5"
-            strokeWidth={2}
-            aria-hidden="true"
-          />
-          varía
         </span>
       ) : null}
     </span>
@@ -141,7 +128,6 @@ export function SongRow({
   const directorKey = activeDirector
     ? getSongKey(song, activeDirector.id)
     : null;
-  const variation = songHasKeyVariation(song, activeDirector?.id ?? null);
   const duration = formatSongDuration(song.durationSeconds);
   const panelId = `song-panel-${song.id}`;
   const keyTitle = originalKey
@@ -169,17 +155,13 @@ export function SongRow({
               {getArtistLabel(song.artist)}
             </span>
             <span className="flex min-w-0 sm:hidden">
-              <DirectorStack directors={directors} variation={variation} />
+              <DirectorStack directors={directors} />
             </span>
           </span>
         </span>
 
         <span className="hidden min-w-0 items-center sm:flex">
-          <DirectorStack
-            directors={directors}
-            variation={variation}
-            showNames
-          />
+          <DirectorStack directors={directors} showNames />
         </span>
 
         <span className="justify-self-end">
