@@ -145,7 +145,7 @@ export function SongRow({
         ].join(" ")}
       >
         <span className="min-w-0">
-          <span className="block truncate text-sm font-semibold">
+          <span className="block truncate text-sm font-semibold text-base-content/85">
             {song.title}
           </span>
           <span className="mt-0.5 flex min-w-0 items-center gap-2">
