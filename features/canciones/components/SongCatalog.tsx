@@ -125,34 +125,35 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
         </p>
       </div>
 
-      <div className="mt-5 rounded-3xl border border-base-300 bg-base-100 p-4 shadow-sm sm:p-5">
-        <div className="relative">
-          <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-base-content/40"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Buscar canción o artista"
-            aria-label="Buscar canción, artista o director"
-            autoComplete="off"
-            spellCheck={false}
-            className="h-11 w-full rounded-2xl border border-base-300 bg-base-200 pl-10 pr-10 text-base text-base-content placeholder:text-base-content/40 focus:border-primary focus:bg-base-100 [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
-          />
-          {query ? (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              aria-label="Limpiar búsqueda"
-              className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-base-content/45 transition hover:bg-base-200 hover:text-base-content"
-            >
-              <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            </button>
-          ) : null}
-        </div>
+      <div className="card mt-5 border border-base-300 bg-base-100 shadow-sm">
+        <div className="card-body gap-0 p-4 sm:p-5">
+          <label className="input flex h-11 w-full items-center gap-2 rounded-2xl bg-base-200 px-3">
+            <Search
+              className="h-4 w-4 opacity-50"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Buscar canción o artista"
+              aria-label="Buscar canción, artista o director"
+              autoComplete="off"
+              spellCheck={false}
+              className="grow bg-transparent text-base focus:outline-none [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
+            />
+            {query ? (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Limpiar búsqueda"
+                className="btn btn-ghost btn-xs btn-circle"
+              >
+                <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            ) : null}
+          </label>
 
         <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-base-content/45">
           Comparar con
@@ -169,10 +170,8 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
               aria-pressed={directorId === null}
               onClick={() => setDirectorId(null)}
               className={[
-                "inline-flex h-10 shrink-0 items-center rounded-full border px-3 text-xs font-semibold transition",
-                directorId === null
-                  ? "border-primary bg-primary text-primary-content"
-                  : "border-base-300 bg-base-100 text-base-content/60 hover:border-primary/40 hover:text-base-content",
+                "btn btn-sm h-10 min-h-10 shrink-0 rounded-full",
+                directorId === null ? "btn-primary" : "btn-outline",
               ].join(" ")}
             >
               Original
@@ -189,10 +188,8 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
                   onClick={() => setDirectorId(active ? null : director.id)}
                   title={`Ver las canciones con el tono de ${director.name}`}
                   className={[
-                    "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition",
-                    active
-                      ? "border-primary bg-primary text-primary-content"
-                      : "border-base-300 bg-base-100 text-base-content/60 hover:border-primary/40 hover:text-base-content",
+                    "btn btn-sm h-10 min-h-10 shrink-0 gap-1.5 rounded-full px-2.5",
+                    active ? "btn-primary" : "btn-outline",
                   ].join(" ")}
                 >
                   <Avatar member={director} size="xs" />
@@ -214,7 +211,7 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
               <button
                 type="button"
                 onClick={() => setDirectorId(null)}
-                className="font-semibold text-primary hover:underline hover:underline-offset-2"
+                className="link link-primary font-semibold"
               >
                 Volver al original
               </button>
@@ -232,7 +229,7 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
             id="catalog-artist"
             value={artist}
             onChange={(event) => setArtist(event.target.value)}
-            className="h-11 w-full max-w-full rounded-full border border-base-300 bg-base-100 px-3 pr-8 text-sm font-medium text-base-content/70 focus:border-primary sm:w-auto"
+            className="select h-11 w-full rounded-full bg-base-100 text-sm font-medium sm:w-auto"
           >
             <option value="all">Todos los artistas</option>
             {artists.map((currentArtist) => (
@@ -249,7 +246,7 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
             id="catalog-key"
             value={keyNote}
             onChange={(event) => setKeyNote(event.target.value)}
-            className="h-11 w-full max-w-full rounded-full border border-base-300 bg-base-100 px-3 pr-8 text-sm font-medium text-base-content/70 focus:border-primary sm:w-auto"
+            className="select h-11 w-full rounded-full bg-base-100 text-sm font-medium sm:w-auto"
           >
             <option value="all">Todos los tonos</option>
             {keys.map((key) => (
@@ -270,12 +267,13 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
             <button
               type="button"
               onClick={clearFilters}
-              className="inline-flex min-h-9 items-center gap-1 px-1 text-xs font-semibold text-primary transition hover:text-secondary"
+              className="btn btn-ghost btn-sm gap-1 px-2 text-primary"
             >
               <X className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
               Limpiar filtros
             </button>
           ) : null}
+        </div>
         </div>
       </div>
 
@@ -314,18 +312,20 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
                   {groupSongs.length}
                 </span>
               </h2>
-              <ul className="mt-1 overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-sm">
-                {groupSongs.map((song) => (
-                  <SongRow
-                    key={song.id}
-                    song={song}
-                    directors={songDirectors.get(song.id) ?? []}
-                    activeDirector={activeDirector}
-                    expanded={expandedId === song.id}
-                    onToggle={() => toggleSong(song.id)}
-                  />
-                ))}
-              </ul>
+              <div className="card mt-1 overflow-hidden border border-base-300 bg-base-100 shadow-sm">
+                <ul>
+                  {groupSongs.map((song) => (
+                    <SongRow
+                      key={song.id}
+                      song={song}
+                      directors={songDirectors.get(song.id) ?? []}
+                      activeDirector={activeDirector}
+                      expanded={expandedId === song.id}
+                      onToggle={() => toggleSong(song.id)}
+                    />
+                  ))}
+                </ul>
+              </div>
             </section>
           ))}
         </div>
