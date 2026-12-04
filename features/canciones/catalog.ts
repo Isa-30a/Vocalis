@@ -45,8 +45,20 @@ export function keysDiffer(a: MusicalKey, b: MusicalKey): boolean {
   );
 }
 
-export function songHasKeyVariation(song: Song): boolean {
+export function songHasKeyVariation(
+  song: Song,
+  directorId: string | null = null,
+): boolean {
   const originalKey = song.originalKey;
+
+  if (directorId) {
+    const directorKey = getSongKey(song, directorId);
+
+    return Boolean(
+      originalKey && directorKey && keysDiffer(directorKey, originalKey),
+    );
+  }
+
   const directorKeys = song.directorKeys.map((directorKey) => directorKey.key);
 
   if (originalKey) {

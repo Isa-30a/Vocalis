@@ -78,7 +78,7 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
           return false;
         }
 
-        if (onlyVariations && !songHasKeyVariation(song)) {
+        if (onlyVariations && !songHasKeyVariation(song, directorId)) {
           return false;
         }
 
@@ -102,7 +102,6 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
 
   const hasFilters =
     query.trim().length > 0 ||
-    directorId !== null ||
     artist !== "all" ||
     keyNote !== "all" ||
     onlyVariations;
@@ -173,10 +172,14 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
           ) : null}
         </div>
 
-        <div className="relative mt-3">
+        <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-base-content/45">
+          Comparar con
+        </p>
+
+        <div className="relative mt-1.5">
           <div
             role="group"
-            aria-label="Ver el tono de un director"
+            aria-label="Comparar el tono original con un director"
             className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             <button
@@ -223,9 +226,20 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
         </div>
 
         <p className="mt-1.5 text-[11px] text-base-content/55">
-          {activeDirector
-            ? `Mostrando el tono de ${activeDirector.name}.`
-            : "Mostrando el tono original de cada canción."}
+          {activeDirector ? (
+            <>
+              Comparando el tono original con el de {activeDirector.name}.{" "}
+              <button
+                type="button"
+                onClick={() => setDirectorId(null)}
+                className="font-semibold text-primary hover:underline hover:underline-offset-2"
+              >
+                Volver al original
+              </button>
+            </>
+          ) : (
+            "Tono original de cada canción. Elige un director para comparar."
+          )}
         </p>
 
         <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
@@ -266,6 +280,16 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
           <button
             type="button"
             aria-pressed={onlyVariations}
+            aria-label={
+              activeDirector
+                ? `Mostrar solo canciones donde ${activeDirector.name} cambia el tono`
+                : "Mostrar solo canciones con cambios de tono"
+            }
+            title={
+              activeDirector
+                ? `Solo canciones donde ${activeDirector.name} cambia el tono`
+                : "Solo canciones donde algún director cambia el tono"
+            }
             onClick={() => setOnlyVariations((current) => !current)}
             className={[
               "inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border px-4 text-sm font-semibold transition sm:w-auto",
@@ -279,7 +303,7 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
               strokeWidth={1.75}
               aria-hidden="true"
             />
-            Tono varía
+            Cambia tono
           </button>
         </div>
 

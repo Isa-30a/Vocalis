@@ -2,11 +2,12 @@ import { AudioLines, ChevronDown, Clock, Home } from "lucide-react";
 import type { Member } from "@features/equipo/types";
 import { Avatar } from "@ui/AvatarStack";
 import { KeyBadge } from "@ui/KeyBadge";
-import type { Song } from "../types";
+import type { MusicalKey, Song } from "../types";
 import {
   formatSongDuration,
   getArtistLabel,
   getSongKey,
+  keysDiffer,
   songHasKeyVariation,
   type SongDirector,
 } from "../catalog";
@@ -78,6 +79,57 @@ function DirectorStack({
   );
 }
 
+function KeyComparison({
+  originalKey,
+  directorKey,
+  directorName,
+}: {
+  originalKey: MusicalKey | null;
+  directorKey: MusicalKey | null;
+  directorName: string;
+}) {
+  const same = Boolean(
+    originalKey &&
+      directorKey &&
+      !keysDiffer(directorKey, originalKey),
+  );
+  const title = `Original: ${
+    originalKey ? `${originalKey.note} (${originalKey.symbol})` : "sin registrar"
+  } · ${directorName}: ${
+    directorKey ? `${directorKey.note} (${directorKey.symbol})` : "sin registrar"
+  }`;
+
+  if (!originalKey && !directorKey) {
+    return (
+      <span
+        title={title}
+        className="inline-flex h-6 min-w-9 items-center justify-center rounded-lg border border-dashed border-base-300 px-2 text-xs text-base-content/35"
+      >
+        <span className="sr-only">{title}</span>
+        <span aria-hidden="true">—</span>
+      </span>
+    );
+  }
+
+  return (
+    <span title={title} className="inline-flex flex-col items-end gap-0.5">
+      <span className="sr-only">{title}</span>
+      <span
+        aria-hidden="true"
+        className="inline-flex items-center gap-1 rounded-lg border border-base-300 bg-base-100 px-2 py-1 font-mono text-xs leading-none"
+      >
+        <span className="text-base-content/50">{originalKey?.note ?? "—"}</span>
+        <span className="text-[10px] text-base-content/30">
+          {same ? "=" : "→"}
+        </span>
+        <span className="font-semibold text-primary">
+          {directorKey?.note ?? "—"}
+        </span>
+      </span>
+    </span>
+  );
+}
+
 export function SongRow({
   song,
   directors,
@@ -85,16 +137,16 @@ export function SongRow({
   expanded,
   onToggle,
 }: SongRowProps) {
-  const activeKey = getSongKey(song, activeDirector?.id ?? null);
-  const variation = songHasKeyVariation(song);
+  const originalKey = song.originalKey;
+  const directorKey = activeDirector
+    ? getSongKey(song, activeDirector.id)
+    : null;
+  const variation = songHasKeyVariation(song, activeDirector?.id ?? null);
   const duration = formatSongDuration(song.durationSeconds);
   const panelId = `song-panel-${song.id}`;
-  const keyLabel = activeDirector
-    ? `Tono de ${activeDirector.name}`
-    : "Tono original";
-  const keyTitle = activeKey
-    ? `${keyLabel}: ${activeKey.note} (${activeKey.symbol})`
-    : `${keyLabel}: sin registrar`;
+  const keyTitle = originalKey
+    ? `Tono original: ${originalKey.note} (${originalKey.symbol})`
+    : "Tono original: sin registrar";
 
   return (
     <li className="border-b border-base-300/60 last:border-b-0">
@@ -130,11 +182,22 @@ export function SongRow({
           />
         </span>
 
-        <span title={keyTitle} className="justify-self-end">
-          {activeKey ? (
-            <KeyBadge musicalKey={activeKey} />
+        <span className="justify-self-end">
+          {activeDirector ? (
+            <KeyComparison
+              originalKey={originalKey}
+              directorKey={directorKey}
+              directorName={activeDirector.name}
+            />
+          ) : originalKey ? (
+            <span title={keyTitle}>
+              <KeyBadge musicalKey={originalKey} />
+            </span>
           ) : (
-            <span className="inline-flex h-6 min-w-9 items-center justify-center rounded-lg border border-dashed border-base-300 px-2 text-xs text-base-content/35">
+            <span
+              title={keyTitle}
+              className="inline-flex h-6 min-w-9 items-center justify-center rounded-lg border border-dashed border-base-300 px-2 text-xs text-base-content/35"
+            >
               —
             </span>
           )}
