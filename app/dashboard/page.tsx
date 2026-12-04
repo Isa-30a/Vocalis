@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { AppHeader } from "@/components/layout/AppHeader";
 import { TeamCard } from "@features/equipo/components/TeamCard";
 import { ServiceHero } from "@features/inicio/components/ServiceHero";
 import { Welcome } from "@features/inicio/components/Welcome";
@@ -16,33 +15,23 @@ async function DashboardContent() {
   const totalMinutes = formatTotalMinutes(homeData.totalDurationSeconds);
 
   return (
-    <div className="min-h-screen">
-      <AppHeader user={user} />
+    <main
+      id="contenido"
+      className="mx-auto w-full max-w-3xl px-4 pb-12 sm:px-6"
+    >
+      <Welcome name={firstName} />
 
-      <main
-        id="contenido"
-        className="mx-auto w-full max-w-3xl px-4 pb-12 sm:px-6"
-      >
-        <Welcome name={firstName} />
+      <ServiceHero
+        director={homeData.director}
+        serviceLabel={homeData.setlist?.serviceLabel ?? "Próximo servicio"}
+        itemCount={homeData.setlistItems.length}
+        totalMinutes={totalMinutes}
+      />
 
-        <ServiceHero
-          director={homeData.director}
-          serviceLabel={homeData.setlist?.serviceLabel ?? "Próximo servicio"}
-          itemCount={homeData.setlistItems.length}
-          totalMinutes={totalMinutes}
-        />
+      <SetlistCard items={homeData.setlistItems} totalMinutes={totalMinutes} />
 
-        <SetlistCard
-          items={homeData.setlistItems}
-          totalMinutes={totalMinutes}
-        />
-
-        <TeamCard
-          members={homeData.members}
-          invitePath={homeData.invitePath}
-        />
-      </main>
-    </div>
+      <TeamCard members={homeData.members} invitePath={homeData.invitePath} />
+    </main>
   );
 }
 
