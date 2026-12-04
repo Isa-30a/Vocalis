@@ -22,6 +22,13 @@ protected by `proxy.ts` and re-checks the session before querying D1.
   `max-w-6xl`, and each row adds a visible director column with avatars and
   names.
 
+## UI components
+
+The catalog uses the daisyUI design system directly: `card` for surfaces,
+`input` for search, `select` for filters, `btn` for chips and actions, `badge`
+for keys and `skeleton` for the loading state. The existing `Avatar` and
+`KeyBadge` primitives are reused where they fit.
+
 ## Filters
 
 - Search by title, artist or director. Accents are ignored.
