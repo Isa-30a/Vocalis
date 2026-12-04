@@ -15,8 +15,9 @@ protected by `proxy.ts` and re-checks the session before querying D1.
 ## Layout
 
 - **Mobile:** fixed bottom tabs, a filter card above the list, alphabetical
-  sticky letter headers and single-column rows. Tapping a row expands its
-  detail panel.
+  sticky letter headers and single-column rows. Rows show the original key and,
+  when a director is selected, the comparison `original → director`. Tapping a
+  row expands its detail panel.
 - **Tablet and desktop:** navigation moves to the header, the shell widens to
   `max-w-6xl`, and each row adds a visible director column with avatars, names
   and the key variation badge.
@@ -24,10 +25,11 @@ protected by `proxy.ts` and re-checks the session before querying D1.
 ## Filters
 
 - Search by title, artist or director. Accents are ignored.
-- Director chips switch the key column between the original key and that
-  director's key.
+- **Comparar con** chips add a director's key next to the original key, e.g.
+  `Do → Re`. The original key never disappears.
 - Artist and key selects narrow the list.
-- **Tono varía** keeps songs where a director's key differs from the original.
+- **Cambia tono** keeps songs where the selected director changes the key;
+  with Original selected it keeps songs where any director changes it.
 - **Limpiar filtros** resets every control and the expanded row.
 
 ## Accessibility
