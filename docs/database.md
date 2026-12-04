@@ -29,6 +29,10 @@ The script finds the running dev server, reads the local `DB` binding, applies
 any unapplied file in `drizzle/`, records them in `d1_migrations`, and then
 loads the generated SQL parts in `db/seed-data/`. It is safe to run again.
 
+It then applies `db/seed-local/`, which holds development-only rows and is
+never sent to the remote database. The default fixture adds a demo
+“Domingo · 10:00” setlist so the dashboard has a current setlist locally.
+
 ## Remote database
 
 Create the D1 database once and note its UUID:
