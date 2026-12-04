@@ -127,7 +127,7 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
 
       <div className="card mt-5 border border-base-300 bg-base-100 shadow-sm">
         <div className="card-body gap-0 p-4 sm:p-5">
-          <label className="input flex h-11 w-full items-center gap-2 rounded-2xl bg-base-200 px-3">
+          <label className="input flex h-11 w-full items-center gap-2 rounded-2xl border-base-300 bg-base-200 px-3">
             <Search
               className="h-4 w-4 opacity-50"
               strokeWidth={1.75}
@@ -171,7 +171,9 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
               onClick={() => setDirectorId(null)}
               className={[
                 "btn btn-sm h-10 min-h-10 shrink-0 rounded-full",
-                directorId === null ? "btn-primary" : "btn-outline",
+                directorId === null
+                  ? "btn-primary"
+                  : "border-base-300 bg-base-100 text-base-content/60 hover:border-base-content/20 hover:bg-base-200",
               ].join(" ")}
             >
               Original
@@ -189,7 +191,9 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
                   title={`Ver las canciones con el tono de ${director.name}`}
                   className={[
                     "btn btn-sm h-10 min-h-10 shrink-0 gap-1.5 rounded-full px-2.5",
-                    active ? "btn-primary" : "btn-outline",
+                    active
+                      ? "btn-primary"
+                      : "border-base-300 bg-base-100 text-base-content/60 hover:border-base-content/20 hover:bg-base-200",
                   ].join(" ")}
                 >
                   <Avatar member={director} size="xs" />
@@ -229,7 +233,7 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
             id="catalog-artist"
             value={artist}
             onChange={(event) => setArtist(event.target.value)}
-            className="select h-11 w-full rounded-full bg-base-100 text-sm font-medium sm:w-auto"
+            className="select h-11 w-full rounded-full border-base-300 bg-base-100 text-sm font-medium sm:w-auto"
           >
             <option value="all">Todos los artistas</option>
             {artists.map((currentArtist) => (
@@ -246,7 +250,7 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
             id="catalog-key"
             value={keyNote}
             onChange={(event) => setKeyNote(event.target.value)}
-            className="select h-11 w-full rounded-full bg-base-100 text-sm font-medium sm:w-auto"
+            className="select h-11 w-full rounded-full border-base-300 bg-base-100 text-sm font-medium sm:w-auto"
           >
             <option value="all">Todos los tonos</option>
             {keys.map((key) => (
