@@ -39,27 +39,6 @@ export function getArtistLabel(artist: string): string {
   return artist === UNKNOWN_ARTIST ? "Sin artista" : artist;
 }
 
-export function keysDiffer(a: MusicalKey, b: MusicalKey): boolean {
-  return (
-    a.note !== b.note || (a.mode ?? "major") !== (b.mode ?? "major")
-  );
-}
-
-export function getSongKey(
-  song: Song,
-  directorId: string | null,
-): MusicalKey | null {
-  if (!directorId) {
-    return song.originalKey;
-  }
-
-  return (
-    song.directorKeys.find(
-      (directorKey) => directorKey.directorId === directorId,
-    )?.key ?? null
-  );
-}
-
 export function getSongDirectors(
   song: Song,
   memberById: Map<string, Member>,

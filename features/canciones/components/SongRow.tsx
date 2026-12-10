@@ -1,19 +1,12 @@
 import { ChevronDown, Home } from "lucide-react";
-import type { Member } from "@features/equipo/types";
 import { Avatar } from "@ui/AvatarStack";
 import { KeyBadge } from "@ui/KeyBadge";
-import type { MusicalKey, Song } from "../types";
-import {
-  getArtistLabel,
-  getSongKey,
-  keysDiffer,
-  type SongDirector,
-} from "../catalog";
+import type { Song } from "../types";
+import { getArtistLabel, type SongDirector } from "../catalog";
 
 type SongRowProps = {
   song: Song;
   directors: SongDirector[];
-  activeDirector: Member | null;
   expanded: boolean;
   onToggle: () => void;
 };
@@ -65,66 +58,13 @@ function DirectorStack({
   );
 }
 
-function KeyComparison({
-  originalKey,
-  directorKey,
-  directorName,
-}: {
-  originalKey: MusicalKey | null;
-  directorKey: MusicalKey | null;
-  directorName: string;
-}) {
-  const same = Boolean(
-    originalKey &&
-      directorKey &&
-      !keysDiffer(directorKey, originalKey),
-  );
-  const title = `Original: ${
-    originalKey ? `${originalKey.note} (${originalKey.symbol})` : "sin registrar"
-  } · ${directorName}: ${
-    directorKey ? `${directorKey.note} (${directorKey.symbol})` : "sin registrar"
-  }`;
-
-  if (!originalKey && !directorKey) {
-    return (
-      <span
-        title={title}
-        className="badge badge-dash h-6 min-w-9 font-mono text-base-content/40"
-      >
-        <span className="sr-only">{title}</span>
-        <span aria-hidden="true">—</span>
-      </span>
-    );
-  }
-
-  return (
-    <span title={title} className="inline-flex flex-col items-end gap-0.5">
-      <span className="sr-only">{title}</span>
-      <span
-        aria-hidden="true"
-        className="badge badge-ghost badge-lg gap-1 px-2 font-mono"
-      >
-        <span className="text-base-content/50">{originalKey?.note ?? "—"}</span>
-        <span className="text-[10px] opacity-40">{same ? "=" : "→"}</span>
-        <span className="font-semibold text-primary">
-          {directorKey?.note ?? "—"}
-        </span>
-      </span>
-    </span>
-  );
-}
-
 export function SongRow({
   song,
   directors,
-  activeDirector,
   expanded,
   onToggle,
 }: SongRowProps) {
   const originalKey = song.originalKey;
-  const directorKey = activeDirector
-    ? getSongKey(song, activeDirector.id)
-    : null;
   const panelId = `song-panel-${song.id}`;
   const keyTitle = originalKey
     ? `Tono original: ${originalKey.note} (${originalKey.symbol})`
@@ -161,13 +101,7 @@ export function SongRow({
         </span>
 
         <span className="justify-self-end">
-          {activeDirector ? (
-            <KeyComparison
-              originalKey={originalKey}
-              directorKey={directorKey}
-              directorName={activeDirector.name}
-            />
-          ) : originalKey ? (
+          {originalKey ? (
             <span title={keyTitle}>
               <KeyBadge musicalKey={originalKey} />
             </span>
