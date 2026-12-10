@@ -17,8 +17,9 @@ protected by `proxy.ts` and re-checks the session before querying D1.
 - The dashboard layout owns the header and bottom tabs through
   `DashboardShell`; the catalog page only renders its content.
 - **Mobile:** fixed bottom tabs, a filter card above the list, alphabetical
-  sticky letter headers and single-column rows. Rows show the original key;
-  tapping a row expands its detail panel with each director's key.
+  sticky letter headers and single-column rows. Letter headers are transparent
+  until they stick, then get a white rounded background. Rows show the original
+  key; tapping a row expands its detail panel with each director's key.
 - **Tablet and desktop:** navigation moves to the header, the shell widens to
   `max-w-6xl`, and each row adds a visible director column with avatars and
   names.

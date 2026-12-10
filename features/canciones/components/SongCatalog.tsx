@@ -1,6 +1,12 @@
 "use client";
 
-import { useDeferredValue, useMemo, useState } from "react";
+import {
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { ListFilter, Search, X } from "lucide-react";
 import type { Member } from "@features/equipo/types";
 import type { Song } from "../types";
@@ -21,6 +27,48 @@ type SongCatalogProps = {
   songs: Song[];
   members: Member[];
 };
+
+function LetterHeader({ letter, count }: { letter: string; count: number }) {
+  const [stuck, setStuck] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+
+    if (!sentinel) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setStuck(!entry.isIntersecting),
+      { rootMargin: "-1px 0px 0px 0px" },
+    );
+
+    observer.observe(sentinel);
+
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <>
+      <div ref={sentinelRef} aria-hidden="true" className="h-px" />
+      <h2
+        id={`catalog-letter-${letter}`}
+        className={[
+          "sticky top-0 z-10 flex items-baseline gap-2 px-4 py-2 transition-colors duration-150 sm:px-5",
+          stuck ? "rounded-t-2xl bg-base-100" : "bg-transparent",
+        ].join(" ")}
+      >
+        <span className="text-base font-bold uppercase tracking-[0.16em] text-primary">
+          {letter}
+        </span>
+        <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-base-content/40">
+          {count} {count === 1 ? "canción" : "canciones"}
+        </span>
+      </h2>
+    </>
+  );
+}
 
 export function SongCatalog({ songs, members }: SongCatalogProps) {
   const [query, setQuery] = useState("");
@@ -232,18 +280,7 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
               key={letter}
               aria-labelledby={`catalog-letter-${letter}`}
             >
-              <h2
-                id={`catalog-letter-${letter}`}
-                className="sticky top-0 z-10 flex items-baseline gap-2 px-1 py-2"
-              >
-                <span className="text-base font-bold uppercase tracking-[0.16em] text-primary">
-                  {letter}
-                </span>
-                <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-base-content/40">
-                  {groupSongs.length}{" "}
-                  {groupSongs.length === 1 ? "canción" : "canciones"}
-                </span>
-              </h2>
+              <LetterHeader letter={letter} count={groupSongs.length} />
               <div className="card mt-1 overflow-hidden border border-base-300 bg-base-100 shadow-sm">
                 <ul>
                   {groupSongs.map((song) => (
