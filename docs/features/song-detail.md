@@ -32,9 +32,8 @@ the last-sung and director cards share the side column.
 
 - **Buscar en YouTube** always opens a search for the song title and artist
   (`Desconocido` is omitted).
-- The church-channel button only renders when `CHURCH_YOUTUBE_URL` is set.
-  Configure it in `.env.local` for local development and in the Workers Builds
-  environment for production.
+- The church-channel button opens the channel configured in
+  `features/canciones/config.ts`. Set `CHURCH_YOUTUBE_URL` to override it.
 
 ## Current scope
 
