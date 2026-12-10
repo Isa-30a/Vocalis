@@ -55,13 +55,17 @@ function LetterHeader({ letter, count }: { letter: string; count: number }) {
       <h2
         id={`catalog-letter-${letter}`}
         className={[
-          "sticky top-0 z-10 flex items-baseline gap-2 px-4 py-2 transition-colors duration-150 sm:px-5",
+          "sticky top-0 z-10 flex items-center gap-2.5 px-4 py-2 transition-colors duration-150 sm:px-5",
           stuck ? "rounded-t-2xl bg-base-100" : "bg-transparent",
         ].join(" ")}
       >
         <span className="text-base font-bold uppercase tracking-[0.16em] text-primary">
           {letter}
         </span>
+        <span
+          aria-hidden="true"
+          className="h-px flex-1 bg-base-300/80"
+        />
         <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-base-content/40">
           {count} {count === 1 ? "canción" : "canciones"}
         </span>
