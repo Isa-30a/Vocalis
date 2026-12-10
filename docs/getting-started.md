@@ -14,6 +14,9 @@ Create `.env.local` with the variables listed in
 [Authentication](authentication.md). Sign-in uses Google OAuth; there is no
 email or password sign-in.
 
+Optionally set `CHURCH_YOUTUBE_URL` to the church channel. When it is empty the
+church-channel button on the song detail page is hidden.
+
 ## Run locally
 
 `npm run dev` runs the app through the Cloudflare Vite plugin, so D1 and other

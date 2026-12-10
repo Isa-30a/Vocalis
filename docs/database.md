@@ -8,9 +8,12 @@ binding declared in `cloudflare.config.ts`.
 
 - `members` — directors, musicians and singers. A director is a member with
   `role = 'director'`.
-- `songs` — catalog with the original key and duration.
+- `songs` — catalog with the original key, duration, optional lyrics and an
+  optional `last_sung_override_at` date.
 - `song_director_keys` — the key each director uses for a song.
 - `setlists` and `setlist_items` — service order with the key chosen for it.
+  The most recent past `service_at` for a song becomes its last-sung date
+  unless the song has a manual override.
 - `song_audio` — metadata for recordings. Files will live in R2 when uploads
   are implemented; the table is already in place.
 

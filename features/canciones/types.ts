@@ -22,6 +22,18 @@ export type Song = {
   directorKeys: DirectorKey[];
 };
 
+export type LastSungInfo = {
+  at: number;
+  source: "manual" | "setlist";
+  serviceLabel?: string;
+  setlistId?: string;
+};
+
+export type SongDetail = Song & {
+  lyrics: string | null;
+  lastSung: LastSungInfo | null;
+};
+
 export type SongSummary = Pick<
   Song,
   "id" | "title" | "artist" | "durationSeconds"
