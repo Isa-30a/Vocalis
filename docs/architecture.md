@@ -27,3 +27,7 @@ vite.config.ts       Vite/vinext plugin setup
 Brand colors and typography live in `app/globals.css`. Import aliases are
 defined in `tsconfig.json`: `@/*` for the project root, `@features/*` for
 `features/*` and `@ui/*` for `components/ui/*`.
+
+The authenticated dashboard chrome lives in
+`components/layout/DashboardShell.tsx`. Dashboard pages render their content
+only; the shell owns the header, width switch and bottom navigation.

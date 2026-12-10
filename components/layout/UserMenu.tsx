@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useSession } from "next-auth/react";
 import { LogOut } from "lucide-react";
 import { signOutUser } from "@/components/auth/actions";
 import { useDismissableDetails } from "@/hooks/use-dismissable-details";
@@ -12,8 +13,12 @@ import {
 
 export function UserMenu({ user }: { user: UserProfile }) {
   const detailsRef = useDismissableDetails();
-  const displayName = getDisplayName(user);
-  const initials = getInitials(user);
+  const { data: session } = useSession();
+  // The server-rendered user is stale after a session change in another tab,
+  // so prefer the live session once it loads.
+  const currentUser = session?.user ?? user;
+  const displayName = getDisplayName(currentUser);
+  const initials = getInitials(currentUser);
 
   return (
     <details ref={detailsRef} className="dropdown dropdown-end">
@@ -21,9 +26,9 @@ export function UserMenu({ user }: { user: UserProfile }) {
         aria-label={`Cuenta de ${displayName}`}
         className="flex cursor-pointer list-none items-center gap-2 rounded-full bg-base-200 py-1 pl-1 pr-1 transition hover:bg-base-300/60 sm:pr-3 [&::-webkit-details-marker]:hidden"
       >
-        {user.image ? (
+        {currentUser.image ? (
           <Image
-            src={user.image}
+            src={currentUser.image}
             alt=""
             width={28}
             height={28}
@@ -42,9 +47,9 @@ export function UserMenu({ user }: { user: UserProfile }) {
       <div className="dropdown-content z-50 mt-2 w-64 rounded-2xl border border-base-300 bg-base-100 p-2 shadow-xl">
         <div className="px-3 py-2">
           <p className="truncate text-sm font-semibold">{displayName}</p>
-          {user.email ? (
+          {currentUser.email ? (
             <p className="mt-0.5 truncate text-xs text-base-content/55">
-              {user.email}
+              {currentUser.email}
             </p>
           ) : null}
         </div>
