@@ -1,10 +1,9 @@
-import { ChevronDown, Clock, Home } from "lucide-react";
+import { ChevronDown, Home } from "lucide-react";
 import type { Member } from "@features/equipo/types";
 import { Avatar } from "@ui/AvatarStack";
 import { KeyBadge } from "@ui/KeyBadge";
 import type { MusicalKey, Song } from "../types";
 import {
-  formatSongDuration,
   getArtistLabel,
   getSongKey,
   keysDiffer,
@@ -126,7 +125,6 @@ export function SongRow({
   const directorKey = activeDirector
     ? getSongKey(song, activeDirector.id)
     : null;
-  const duration = formatSongDuration(song.durationSeconds);
   const panelId = `song-panel-${song.id}`;
   const keyTitle = originalKey
     ? `Tono original: ${originalKey.note} (${originalKey.symbol})`
@@ -247,28 +245,16 @@ export function SongRow({
             </div>
           </div>
 
-          {duration || song.hasHomeVersion ? (
+          {song.hasHomeVersion ? (
             <div className="mt-4 flex flex-wrap gap-3 border-t border-base-300/60 pt-3 text-xs text-base-content/55">
-              {duration ? (
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock
-                    className="h-3.5 w-3.5"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                  {duration}
-                </span>
-              ) : null}
-              {song.hasHomeVersion ? (
-                <span className="inline-flex items-center gap-1.5">
-                  <Home
-                    className="h-3.5 w-3.5"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                  Versión de casa
-                </span>
-              ) : null}
+              <span className="inline-flex items-center gap-1.5">
+                <Home
+                  className="h-3.5 w-3.5"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                Versión de casa
+              </span>
             </div>
           ) : null}
         </div>

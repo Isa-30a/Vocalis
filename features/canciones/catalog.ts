@@ -196,14 +196,3 @@ export function groupSongsByLetter(
       return a.letter.localeCompare(b.letter, "es");
     });
 }
-
-export function formatSongDuration(seconds: number): string | null {
-  if (seconds <= 0) {
-    return null;
-  }
-
-  const minutes = Math.floor(seconds / 60);
-  const remainingSeconds = seconds % 60;
-
-  return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
-}
