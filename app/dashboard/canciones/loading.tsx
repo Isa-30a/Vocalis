@@ -32,9 +32,8 @@ export default function SongsLoading() {
         <div className="mt-5 space-y-4">
           {[0, 1, 2].map((section) => (
             <section key={section}>
-              <div className="flex items-center gap-2.5 px-1 py-2">
-                <div className="skeleton h-6 w-6 rounded-full" />
-                <div className="h-px flex-1 bg-base-300/60" />
+              <div className="flex items-center gap-2 px-1 py-2">
+                <div className="skeleton h-3.5 w-3.5 rounded-full" />
                 <div className="skeleton h-2.5 w-16 rounded-full" />
               </div>
 

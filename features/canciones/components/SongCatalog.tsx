@@ -234,15 +234,11 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
             >
               <h2
                 id={`catalog-letter-${letter}`}
-                className="sticky top-0 z-10 -mx-1 flex items-center gap-2.5 bg-base-200/80 px-1 py-2 backdrop-blur"
+                className="sticky top-0 z-10 flex items-baseline gap-2 px-1 py-2"
               >
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary/10 text-[11px] font-bold text-primary">
+                <span className="text-base font-bold uppercase tracking-[0.16em] text-primary">
                   {letter}
                 </span>
-                <span
-                  aria-hidden="true"
-                  className="h-px flex-1 bg-base-300/80"
-                />
                 <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-base-content/40">
                   {groupSongs.length}{" "}
                   {groupSongs.length === 1 ? "canción" : "canciones"}
