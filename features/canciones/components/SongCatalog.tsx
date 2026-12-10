@@ -1,9 +1,14 @@
 "use client";
 
-import { useDeferredValue, useMemo, useState } from "react";
+import {
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { ListFilter, Search, X } from "lucide-react";
 import type { Member } from "@features/equipo/types";
-import { Avatar } from "@ui/AvatarStack";
 import type { Song } from "../types";
 import {
   getArtistLabel,
@@ -11,7 +16,6 @@ import {
   getCatalogKeys,
   getDirectors,
   getSongDirectors,
-  getSongKey,
   groupSongsByLetter,
   normalizeSearch,
   songMatchesSearch,
@@ -24,10 +28,55 @@ type SongCatalogProps = {
   members: Member[];
 };
 
+function LetterHeader({ letter, count }: { letter: string; count: number }) {
+  const [stuck, setStuck] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+
+    if (!sentinel) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setStuck(!entry.isIntersecting),
+      { rootMargin: "-1px 0px 0px 0px" },
+    );
+
+    observer.observe(sentinel);
+
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <>
+      <div ref={sentinelRef} aria-hidden="true" className="h-px" />
+      <h2
+        id={`catalog-letter-${letter}`}
+        className={[
+          "sticky top-0 z-10 flex items-center gap-2.5 px-4 py-2 transition-colors duration-150 sm:px-5",
+          stuck ? "rounded-t-2xl bg-base-100" : "bg-transparent",
+        ].join(" ")}
+      >
+        <span className="text-base font-bold uppercase tracking-[0.16em] text-primary">
+          {letter}
+        </span>
+        <span
+          aria-hidden="true"
+          className="h-px flex-1 bg-base-300/80"
+        />
+        <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-base-content/40">
+          {count} {count === 1 ? "canción" : "canciones"}
+        </span>
+      </h2>
+    </>
+  );
+}
+
 export function SongCatalog({ songs, members }: SongCatalogProps) {
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
-  const [directorId, setDirectorId] = useState<string | null>(null);
   const [artist, setArtist] = useState("all");
   const [keyNote, setKeyNote] = useState("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -51,8 +100,6 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
     [songs, memberById],
   );
 
-  const activeDirector =
-    directors.find((director) => director.id === directorId) ?? null;
   const knownArtistCount = artists.filter(
     (currentArtist) => currentArtist !== UNKNOWN_ARTIST,
   ).length;
@@ -71,14 +118,15 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
 
         if (
           keyNote !== "all" &&
-          getSongKey(song, directorId)?.note !== keyNote
+          song.originalKey?.note !== keyNote &&
+          !song.directorKeys.some(({ key }) => key.note === keyNote)
         ) {
           return false;
         }
 
         return true;
       }),
-    [songs, normalizedQuery, memberById, artist, keyNote, directorId],
+    [songs, normalizedQuery, memberById, artist, keyNote],
   );
 
   const groups = useMemo(
@@ -91,7 +139,6 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
 
   function clearFilters() {
     setQuery("");
-    setDirectorId(null);
     setArtist("all");
     setKeyNote("all");
     setExpandedId(null);
@@ -155,129 +202,59 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
             ) : null}
           </label>
 
-        <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-base-content/45">
-          Comparar con
-        </p>
-
-        <div className="relative mt-1.5">
-          <div
-            role="group"
-            aria-label="Comparar el tono original con un director"
-            className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            <button
-              type="button"
-              aria-pressed={directorId === null}
-              onClick={() => setDirectorId(null)}
-              className={[
-                "btn btn-sm h-10 min-h-10 shrink-0 rounded-full",
-                directorId === null
-                  ? "btn-primary"
-                  : "border-base-300 bg-base-100 text-base-content/60 hover:border-base-content/20 hover:bg-base-200",
-              ].join(" ")}
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <label className="sr-only" htmlFor="catalog-artist">
+              Filtrar por artista
+            </label>
+            <select
+              id="catalog-artist"
+              value={artist}
+              onChange={(event) => setArtist(event.target.value)}
+              className="select h-11 w-full rounded-full border-base-300 bg-base-100 text-sm font-medium"
             >
-              Original
-            </button>
+              <option value="all">Todos los artistas</option>
+              {artists.map((currentArtist) => (
+                <option key={currentArtist} value={currentArtist}>
+                  {getArtistLabel(currentArtist)}
+                </option>
+              ))}
+            </select>
 
-            {directors.map((director) => {
-              const active = director.id === directorId;
-
-              return (
-                <button
-                  key={director.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setDirectorId(active ? null : director.id)}
-                  title={`Ver las canciones con el tono de ${director.name}`}
-                  className={[
-                    "btn btn-sm h-10 min-h-10 shrink-0 gap-1.5 rounded-full px-2.5",
-                    active
-                      ? "btn-primary"
-                      : "border-base-300 bg-base-100 text-base-content/60 hover:border-base-content/20 hover:bg-base-200",
-                  ].join(" ")}
-                >
-                  <Avatar member={director} size="xs" />
-                  {director.name.split(" ")[0]}
-                </button>
-              );
-            })}
+            <label className="sr-only" htmlFor="catalog-key">
+              Filtrar por tono
+            </label>
+            <select
+              id="catalog-key"
+              value={keyNote}
+              onChange={(event) => setKeyNote(event.target.value)}
+              className="select h-11 w-full rounded-full border-base-300 bg-base-100 text-sm font-medium"
+            >
+              <option value="all">Todos los tonos</option>
+              {keys.map((key) => (
+                <option key={key.note} value={key.note}>
+                  {key.note} ({key.symbol})
+                </option>
+              ))}
+            </select>
           </div>
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-base-100 to-transparent sm:hidden"
-          />
-        </div>
 
-        <p className="mt-1.5 text-[11px] text-base-content/55">
-          {activeDirector ? (
-            <>
-              Comparando el tono original con el de {activeDirector.name}.{" "}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <p aria-live="polite" className="text-xs text-base-content/55">
+              {hasFilters
+                ? `${filteredSongs.length} de ${songs.length} canciones`
+                : `${songs.length} canciones`}
+            </p>
+            {hasFilters ? (
               <button
                 type="button"
-                onClick={() => setDirectorId(null)}
-                className="link link-primary font-semibold"
+                onClick={clearFilters}
+                className="btn btn-ghost btn-sm gap-1 px-2 text-primary"
               >
-                Volver al original
+                <X className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+                Limpiar filtros
               </button>
-            </>
-          ) : (
-            "Tono original de cada canción. Elige un director para comparar."
-          )}
-        </p>
-
-        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-          <label className="sr-only" htmlFor="catalog-artist">
-            Filtrar por artista
-          </label>
-          <select
-            id="catalog-artist"
-            value={artist}
-            onChange={(event) => setArtist(event.target.value)}
-            className="select h-11 w-full rounded-full border-base-300 bg-base-100 text-sm font-medium sm:w-auto"
-          >
-            <option value="all">Todos los artistas</option>
-            {artists.map((currentArtist) => (
-              <option key={currentArtist} value={currentArtist}>
-                {getArtistLabel(currentArtist)}
-              </option>
-            ))}
-          </select>
-
-          <label className="sr-only" htmlFor="catalog-key">
-            Filtrar por tono
-          </label>
-          <select
-            id="catalog-key"
-            value={keyNote}
-            onChange={(event) => setKeyNote(event.target.value)}
-            className="select h-11 w-full rounded-full border-base-300 bg-base-100 text-sm font-medium sm:w-auto"
-          >
-            <option value="all">Todos los tonos</option>
-            {keys.map((key) => (
-              <option key={key.note} value={key.note}>
-                {key.note} ({key.symbol})
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-          <p aria-live="polite" className="text-xs text-base-content/55">
-            {hasFilters
-              ? `${filteredSongs.length} de ${songs.length} canciones`
-              : `${songs.length} canciones`}
-          </p>
-          {hasFilters ? (
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="btn btn-ghost btn-sm gap-1 px-2 text-primary"
-            >
-              <X className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
-              Limpiar filtros
-            </button>
-          ) : null}
-        </div>
+            ) : null}
+          </div>
         </div>
       </div>
 
@@ -307,15 +284,7 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
               key={letter}
               aria-labelledby={`catalog-letter-${letter}`}
             >
-              <h2
-                id={`catalog-letter-${letter}`}
-                className="sticky top-0 z-10 flex items-center justify-between bg-base-200 px-1 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-base-content/45"
-              >
-                <span>{letter}</span>
-                <span className="font-mono text-[10px] font-normal normal-case tracking-normal text-base-content/45">
-                  {groupSongs.length}
-                </span>
-              </h2>
+              <LetterHeader letter={letter} count={groupSongs.length} />
               <div className="card mt-1 overflow-hidden border border-base-300 bg-base-100 shadow-sm">
                 <ul>
                   {groupSongs.map((song) => (
@@ -323,7 +292,6 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
                       key={song.id}
                       song={song}
                       directors={songDirectors.get(song.id) ?? []}
-                      activeDirector={activeDirector}
                       expanded={expandedId === song.id}
                       onToggle={() => toggleSong(song.id)}
                     />

@@ -10,16 +10,16 @@ protected by `proxy.ts` and re-checks the session before querying D1.
 - `getMembers()` provides director names, initials and avatar tones.
 - Filtering runs in the browser because the catalog is small (about 127 rows).
 - `features/canciones/catalog.ts` holds the pure helpers: accent-insensitive
-  search, key comparison, alphabetical grouping and formatting.
+  search, alphabetical grouping and formatting.
 
 ## Layout
 
 - The dashboard layout owns the header and bottom tabs through
   `DashboardShell`; the catalog page only renders its content.
 - **Mobile:** fixed bottom tabs, a filter card above the list, alphabetical
-  sticky letter headers and single-column rows. Rows show the original key and,
-  when a director is selected, the comparison `original → director`. Tapping a
-  row expands its detail panel.
+  sticky letter headers and single-column rows. Letter headers are transparent
+  until they stick, then get a white rounded background. Rows show the original
+  key; tapping a row expands its detail panel with each director's key.
 - **Tablet and desktop:** navigation moves to the header, the shell widens to
   `max-w-6xl`, and each row adds a visible director column with avatars and
   names.
@@ -34,9 +34,8 @@ for keys and `skeleton` for the loading state. The existing `Avatar` and
 ## Filters
 
 - Search by title, artist or director. Accents are ignored.
-- **Comparar con** chips add a director's key next to the original key, e.g.
-  `Do → Re`. The original key never disappears.
-- Artist and key selects narrow the list.
+- Artist and key selects narrow the list; the key filter matches a song's
+  original key or any director's key.
 - **Limpiar filtros** resets every control and the expanded row.
 
 ## Accessibility

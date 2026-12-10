@@ -20,30 +20,21 @@ export default function SongsLoading() {
           <div className="card-body gap-0 p-4 sm:p-5">
             <div className="skeleton h-11 w-full rounded-2xl" />
 
-            <div className="mt-3 flex gap-2 overflow-hidden">
-              <div className="skeleton h-10 w-24 shrink-0 rounded-full" />
-              <div className="skeleton h-10 w-24 shrink-0 rounded-full" />
-              <div className="skeleton h-10 w-28 shrink-0 rounded-full" />
-              <div className="skeleton h-10 w-24 shrink-0 rounded-full" />
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <div className="skeleton h-11 w-full rounded-full" />
+              <div className="skeleton h-11 w-full rounded-full" />
             </div>
 
-            <div className="skeleton mt-3 h-3 w-48 rounded-full" />
-
-            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-              <div className="skeleton h-11 w-full rounded-full sm:w-44" />
-              <div className="skeleton h-11 w-full rounded-full sm:w-40" />
-            </div>
-
-            <div className="skeleton mt-4 h-3 w-24 rounded-full" />
+            <div className="skeleton mt-3 h-3 w-24 rounded-full" />
           </div>
         </div>
 
         <div className="mt-5 space-y-4">
           {[0, 1, 2].map((section) => (
             <section key={section}>
-              <div className="flex items-center justify-between px-1 py-2">
-                <div className="skeleton h-3 w-3 rounded-full" />
-                <div className="skeleton h-3 w-5 rounded-full" />
+              <div className="flex items-center gap-2 px-1 py-2">
+                <div className="skeleton h-3.5 w-3.5 rounded-full" />
+                <div className="skeleton h-2.5 w-16 rounded-full" />
               </div>
 
               <div className="card mt-1 overflow-hidden border border-base-300 bg-base-100 shadow-sm">
