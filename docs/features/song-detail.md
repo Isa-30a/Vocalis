@@ -16,11 +16,36 @@ both require a session.
   contains the song.
 - Unknown IDs render the route-level `not-found.tsx`.
 
+## Lyrics format
+
+`features/canciones/lyrics.ts` parses a light markup before rendering:
+
+- `[Verso]`, `[Coro]`, `[Puente]`, etc. start a labelled section.
+- `[Coro] (x2)` or `[Coro] x2` shows the section once with a repeat badge.
+- `[Coro] (repetir)` or `[Coro] (repetir x2)` renders a compact reference that
+  links back to the last section with the same label.
+- Text without headers still renders as plain lyrics, so older values keep
+  working.
+
+Example:
+
+```text
+[Verso] (x2)
+Aquel que nos amó...
+
+[Coro]
+A Jesús, mi Señor...
+
+[Verso] (repetir x2)
+[Coro] (repetir x2)
+```
+
 ## Layout
 
 - Header: back link, title, artist, original key, duration and the
   home-version badge.
-- Lyrics card: preserves line breaks and wraps long lines.
+- Lyrics card: renders labelled sections, repeat badges and compact
+  references while preserving line breaks and wrapping long lines.
 - Last-sung card: date, whether it came from a manual override or a setlist,
   and the service label when available.
 - Director keys card: every director with their key and optional context.
