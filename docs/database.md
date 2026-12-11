@@ -34,8 +34,8 @@ loads the generated SQL parts in `db/seed-data/`. It is safe to run again.
 
 It then applies `db/seed-local/`, which holds development-only rows and is
 never sent to the remote database. The default fixtures add a demo
-“Domingo · 10:00” setlist and the lyrics for “A Jesús” (Danilo Montero's
-“Aquel que nos amó”) so the song detail page has content locally.
+“Domingo · 10:00” setlist and the lyrics for “Aquel que nos amó (A Jesús)” by
+Danilo Montero so the song detail page has content locally.
 
 ## Remote database
 

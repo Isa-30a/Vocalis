@@ -15,6 +15,13 @@
       "when": 1796880784299,
       "tag": "0001_pink_leo",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796961319489,
+      "tag": "0002_update_a_jesus_metadata",
+      "breakpoints": true
     }
   ]
 }

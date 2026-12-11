@@ -1,10 +1,5 @@
--- Local-only demo lyrics for "A Jesús", the team's name for Danilo Montero's
--- "Aquel que nos amó" / "Es Jesús". Applied by `npm run db:local`, never by
--- `npm run db:seed`.
-UPDATE songs
-SET artist = 'Danilo Montero'
-WHERE id = 'a-jesus' AND artist = 'Desconocido';
-
+-- Local-only demo lyrics for "Aquel que nos amó (A Jesús)" by Danilo Montero.
+-- Applied by `npm run db:local`, never by `npm run db:seed`.
 UPDATE songs
 SET lyrics = 'Aquel que nos amó,
 testigo fiel,
