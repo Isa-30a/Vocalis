@@ -14,6 +14,9 @@ Create `.env.local` with the variables listed in
 [Authentication](authentication.md). Sign-in uses Google OAuth; there is no
 email or password sign-in.
 
+The church YouTube channel is configured in
+`features/canciones/config.ts`. Set `CHURCH_YOUTUBE_URL` to override it.
+
 ## Run locally
 
 `npm run dev` runs the app through the Cloudflare Vite plugin, so D1 and other

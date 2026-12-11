@@ -79,7 +79,6 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
   const deferredQuery = useDeferredValue(query);
   const [artist, setArtist] = useState("all");
   const [keyNote, setKeyNote] = useState("all");
-  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const memberById = useMemo(
     () => new Map(members.map((member) => [member.id, member])),
@@ -141,11 +140,6 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
     setQuery("");
     setArtist("all");
     setKeyNote("all");
-    setExpandedId(null);
-  }
-
-  function toggleSong(songId: string) {
-    setExpandedId((current) => (current === songId ? null : songId));
   }
 
   return (
@@ -168,7 +162,8 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
         </div>
         <p className="mt-2 max-w-2xl text-sm text-base-content/60 sm:text-base">
           Cada canción con su artista, su tono original y el tono que usa cada
-          director.
+          director. Abre una canción para ver su letra y la última vez que se
+          cantó.
         </p>
       </div>
 
@@ -292,8 +287,6 @@ export function SongCatalog({ songs, members }: SongCatalogProps) {
                       key={song.id}
                       song={song}
                       directors={songDirectors.get(song.id) ?? []}
-                      expanded={expandedId === song.id}
-                      onToggle={() => toggleSong(song.id)}
                     />
                   ))}
                 </ul>
