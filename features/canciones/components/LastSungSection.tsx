@@ -31,9 +31,6 @@ export function LastSungSection({
             <h2 id="last-sung-title" className="text-sm font-semibold">
               Última vez cantada
             </h2>
-            <p className="text-[11px] text-base-content/55">
-              Para encontrar una referencia en YouTube.
-            </p>
           </div>
         </div>
 
