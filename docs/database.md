@@ -33,9 +33,8 @@ any unapplied file in `drizzle/`, records them in `d1_migrations`, and then
 loads the generated SQL parts in `db/seed-data/`. It is safe to run again.
 
 It then applies `db/seed-local/`, which holds development-only rows and is
-never sent to the remote database. The default fixtures add a demo
-“Domingo · 10:00” setlist and the lyrics for “Aquel que nos amó (A Jesús)” by
-Danilo Montero so the song detail page has content locally.
+never sent to the remote database. The default fixture adds a demo
+“Domingo · 10:00” setlist so the dashboard has a current setlist locally.
 
 ## Remote database
 
