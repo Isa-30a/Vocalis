@@ -10,7 +10,10 @@ protected by `proxy.ts` and re-checks the session before querying D1.
 - `getMembers()` provides director names, initials and avatar tones.
 - Filtering runs in the browser because the catalog is small (about 127 rows).
 - `features/canciones/catalog.ts` holds the pure helpers: accent-insensitive
-  search, alphabetical grouping and formatting.
+  search, alphabetical grouping, date/duration formatting and the YouTube
+  search URL.
+- `getSongDetail()` reads the lyrics, the derived last-sung date and the
+  director keys for the detail page.
 
 ## Layout
 
@@ -19,10 +22,12 @@ protected by `proxy.ts` and re-checks the session before querying D1.
 - **Mobile:** fixed bottom tabs, a filter card above the list, alphabetical
   sticky letter headers and single-column rows. Letter headers are transparent
   until they stick, then get a white rounded background. Rows show the original
-  key; tapping a row expands its detail panel with each director's key.
+  key.
 - **Tablet and desktop:** navigation moves to the header, the shell widens to
   `max-w-6xl`, and each row adds a visible director column with avatars and
   names.
+- Selecting a row opens `/dashboard/canciones/[id]` with the full song detail:
+  lyrics, the last time the team sang it and every director's key.
 
 ## UI components
 
@@ -36,12 +41,12 @@ for keys and `skeleton` for the loading state. The existing `Avatar` and
 - Search by title, artist or director. Accents are ignored.
 - Artist and key selects narrow the list; the key filter matches a song's
   original key or any director's key.
-- **Limpiar filtros** resets every control and the expanded row.
+- **Limpiar filtros** resets every control.
 
 ## Accessibility
 
-- Rows are buttons with `aria-expanded` and `aria-controls`; the panel is a
-  labelled region.
+- Each row is a link to the song detail; the accessible name includes the title,
+  artist and director names.
 - Filter chips use `aria-pressed` and the result count uses `aria-live`.
 - Avatars are decorative; director names are announced through visually hidden
   text.

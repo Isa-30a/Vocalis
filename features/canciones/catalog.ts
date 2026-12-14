@@ -39,6 +39,30 @@ export function getArtistLabel(artist: string): string {
   return artist === UNKNOWN_ARTIST ? "Sin artista" : artist;
 }
 
+export function formatSongDuration(seconds: number): string {
+  if (seconds <= 0) {
+    return "Sin duración";
+  }
+
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+
+  return `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`;
+}
+
+export function formatSongDate(timestamp: number): string {
+  return new Intl.DateTimeFormat("es", {
+    dateStyle: "long",
+    timeZone: "UTC",
+  }).format(new Date(timestamp));
+}
+
+export function getYouTubeSearchUrl(title: string, artist: string): string {
+  const query = artist === UNKNOWN_ARTIST ? title : `${title} ${artist}`;
+
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+}
+
 export function getSongDirectors(
   song: Song,
   memberById: Map<string, Member>,

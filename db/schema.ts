@@ -69,6 +69,10 @@ export const songs = sqliteTable(
     hasHomeVersion: integer("has_home_version", { mode: "boolean" })
       .notNull()
       .default(false),
+    lyrics: text("lyrics"),
+    lastSungOverrideAt: integer("last_sung_override_at", {
+      mode: "timestamp_ms",
+    }),
     createdAt,
     updatedAt,
   },

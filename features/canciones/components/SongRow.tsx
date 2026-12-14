@@ -1,4 +1,5 @@
-import { ChevronDown, Home } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { Avatar } from "@ui/AvatarStack";
 import { KeyBadge } from "@ui/KeyBadge";
 import type { Song } from "../types";
@@ -7,8 +8,6 @@ import { getArtistLabel, type SongDirector } from "../catalog";
 type SongRowProps = {
   song: Song;
   directors: SongDirector[];
-  expanded: boolean;
-  onToggle: () => void;
 };
 
 function DirectorStack({
@@ -58,29 +57,17 @@ function DirectorStack({
   );
 }
 
-export function SongRow({
-  song,
-  directors,
-  expanded,
-  onToggle,
-}: SongRowProps) {
+export function SongRow({ song, directors }: SongRowProps) {
   const originalKey = song.originalKey;
-  const panelId = `song-panel-${song.id}`;
   const keyTitle = originalKey
     ? `Tono original: ${originalKey.note} (${originalKey.symbol})`
     : "Tono original: sin registrar";
 
   return (
     <li className="border-b border-base-300/60 last:border-b-0">
-      <button
-        type="button"
-        aria-expanded={expanded}
-        aria-controls={panelId}
-        onClick={onToggle}
-        className={[
-          "grid w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 px-4 py-3 text-left transition sm:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)_auto_auto] sm:px-5 sm:py-2.5",
-          expanded ? "bg-base-200/60" : "hover:bg-base-200/50",
-        ].join(" ")}
+      <Link
+        href={`/dashboard/canciones/${song.id}`}
+        className="grid w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 px-4 py-3 text-left transition hover:bg-base-200/50 sm:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)_auto_auto] sm:px-5 sm:py-2.5"
       >
         <span className="min-w-0">
           <span className="block truncate text-sm font-semibold text-base-content/85">
@@ -115,84 +102,12 @@ export function SongRow({
           )}
         </span>
 
-        <ChevronDown
-          className={[
-            "h-4 w-4 shrink-0 text-base-content/35 transition-transform",
-            expanded ? "rotate-180" : "",
-          ].join(" ")}
+        <ChevronRight
+          className="h-4 w-4 shrink-0 text-base-content/35"
           strokeWidth={1.75}
           aria-hidden="true"
         />
-      </button>
-
-      {expanded ? (
-        <div
-          id={panelId}
-          role="region"
-          aria-label={`Detalles de ${song.title}`}
-          className="border-t border-base-300/70 bg-base-200/50 px-4 py-4 sm:px-5"
-        >
-          <div className="grid gap-4 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-base-content/55">
-                Tono original
-              </p>
-              {song.originalKey ? (
-                <div className="mt-1.5">
-                  <KeyBadge musicalKey={song.originalKey} size="md" />
-                </div>
-              ) : (
-                <p className="mt-1.5 text-xs text-base-content/55">
-                  Sin tono registrado
-                </p>
-              )}
-            </div>
-
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-base-content/55">
-                Tono por director
-              </p>
-              {directors.length > 0 ? (
-                <ul className="mt-1.5 space-y-2">
-                  {directors.map(({ member, key, context }) => (
-                    <li key={member.id} className="flex items-center gap-2">
-                      <Avatar member={member} size="xs" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-xs font-medium">
-                          {member.name}
-                        </span>
-                        {context ? (
-                          <span className="block text-[10px] capitalize text-base-content/55">
-                            {context}
-                          </span>
-                        ) : null}
-                      </span>
-                      <KeyBadge musicalKey={key} />
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-1.5 text-xs text-base-content/55">
-                  Ningún director tiene tono registrado.
-                </p>
-              )}
-            </div>
-          </div>
-
-          {song.hasHomeVersion ? (
-            <div className="mt-4 flex flex-wrap gap-3 border-t border-base-300/60 pt-3 text-xs text-base-content/55">
-              <span className="inline-flex items-center gap-1.5">
-                <Home
-                  className="h-3.5 w-3.5"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-                Versión de casa
-              </span>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
+      </Link>
     </li>
   );
 }
