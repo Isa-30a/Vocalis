@@ -6,9 +6,9 @@ both require a session.
 
 ## Data
 
-- `getSongDetail(id)` returns the song, its director keys, its lyrics and the
-  last time the team sang it. It is wrapped in React `cache` so the page and
-  `generateMetadata` share one request.
+- `getSongDetail(id)` returns the song, its director keys, its lyrics, the last
+  time the team sang it and the latest edit log entry. It is wrapped in React
+  `cache` so the page and `generateMetadata` share one request.
 - Lyrics come from `songs.lyrics`. Empty or whitespace-only values render an
   empty state.
 - The last-sung date uses `songs.last_sung_override_at` when present. Otherwise
@@ -18,8 +18,9 @@ both require a session.
 
 ## Layout
 
-- Header: back link, title, artist, original key, duration and the
-  home-version badge.
+- Header: back link, edit button, title, artist, original key, duration, the
+  home-version badge and the latest “Editado por … · fecha” line when an edit
+  exists.
 - Lyrics card: preserves line breaks and wraps long lines.
 - Last-sung card: date, whether it came from a manual override or a setlist,
   and the service label when available.
@@ -27,6 +28,24 @@ both require a session.
 
 On mobile the sections stack; on large screens lyrics use the main column and
 the last-sung and director cards share the side column.
+
+## Editing
+
+- The **Editar** button opens `/dashboard/canciones/[id]/editar`.
+- Any signed-in member can edit title, artist, duration, original key, home
+  version, lyrics and the manual last-sung date.
+- Leaving the manual date empty clears the override and falls back to the last
+  past setlist.
+- Every change goes through `features/canciones/actions.ts`, which re-checks
+  the session, validates the form with `songFormSchema` from
+  `features/canciones/schema.ts` and writes a `song_edit_log` row with the
+  actor name, email, id, action and changed fields.
+- A successful save revalidates the catalog and detail routes, redirects back
+  to the song page with `?saved=1`, and shows a toast that cleans the query
+  parameter and dismisses itself after a few seconds.
+- The edit form also notifies through toasts when there are no changes
+  (info), when validation fails (error) or when a server error occurs.
+- The automatic last-sung date stays visible while a manual date is entered.
 
 ## YouTube
 
@@ -37,5 +56,6 @@ the last-sung and director cards share the side column.
 
 ## Current scope
 
-This first slice is read-only. Editing song fields, lyrics, last-sung dates and
-director keys, plus the edit log, arrive in the next slices.
+Song fields, lyrics and the manual last-sung date are editable. Director keys
+and creating new directors remain for the next slice; the edit log already
+records every song update.
