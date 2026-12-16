@@ -2,8 +2,8 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { CircleAlert, CircleCheck, Info, Save, X } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { Save, X } from "lucide-react";
+import { Toast, type ToastVariant } from "@/components/ui/Toast";
 import { updateSongAction } from "../actions";
 import {
   formatDateInput,
@@ -42,16 +42,12 @@ export function SongEditForm({ song }: SongEditFormProps) {
   );
   const [lyrics, setLyrics] = useState(song.lyrics ?? "");
   const fieldErrors = state.fieldErrors ?? {};
-  const { visible: toastVisible, dismiss: dismissToast } = useToast(
-    state.responseId,
-  );
-  const toast =
+  const toastVariant: ToastVariant =
     state.status === "error"
-      ? { alert: "alert-error", icon: CircleAlert }
+      ? "error"
       : state.status === "info"
-        ? { alert: "alert-info", icon: Info }
-        : { alert: "alert-success", icon: CircleCheck };
-  const ToastIcon = toast.icon;
+        ? "info"
+        : "success";
 
   return (
     <form action={formAction} className="space-y-5">
@@ -339,25 +335,12 @@ export function SongEditForm({ song }: SongEditFormProps) {
         </p>
       </div>
 
-      {toastVisible && state.message ? (
-        <div
-          role={state.status === "error" ? "alert" : "status"}
-          aria-live={state.status === "error" ? "assertive" : "polite"}
-          className="toast toast-top toast-end"
-        >
-          <div className={`alert ${toast.alert}`}>
-            <ToastIcon strokeWidth={1.75} aria-hidden="true" />
-            <span>{state.message}</span>
-            <button
-              type="button"
-              onClick={dismissToast}
-              aria-label="Cerrar aviso"
-              className="btn btn-ghost btn-xs btn-circle"
-            >
-              <X className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
+      {state.message ? (
+        <Toast
+          message={state.message}
+          variant={toastVariant}
+          trigger={state.responseId}
+        />
       ) : null}
     </form>
   );

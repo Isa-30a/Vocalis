@@ -4,7 +4,7 @@ import {
   getArtistLabel,
   getSongDirectors,
 } from "@features/canciones/catalog";
-import { SavedToast } from "@features/canciones/components/SavedToast";
+import { Toast } from "@/components/ui/Toast";
 import { SongDetail } from "@features/canciones/components/SongDetail";
 import { CHURCH_YOUTUBE_URL } from "@features/canciones/config";
 import { getSongDetail } from "@features/canciones/queries";
@@ -67,7 +67,14 @@ export default async function SongPage({
           churchYouTubeUrl={CHURCH_YOUTUBE_URL}
         />
       </main>
-      <SavedToast show={showSavedToast} />
+      {showSavedToast ? (
+        <Toast
+          message="Cambios guardados correctamente."
+          variant="success"
+          trigger={`${song.id}:saved`}
+          clearQueryParam="saved"
+        />
+      ) : null}
     </>
   );
 }
