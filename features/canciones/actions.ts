@@ -12,7 +12,8 @@ import { getDisplayName } from "@/lib/user";
 import type { FormActionState } from "./form-state";
 import { getSongDetail } from "./queries";
 
-function readString(formData: FormData, name: string): string {
+// FormData.get returns string | File | null; text inputs only accept strings.
+function readFormText(formData: FormData, name: string): string {
   const value = formData.get(name);
 
   return typeof value === "string" ? value : "";
@@ -62,14 +63,14 @@ export async function updateSongAction(
   }
 
   const parsed = songFormSchema.safeParse({
-    title: readString(formData, "title"),
-    artist: readString(formData, "artist"),
-    duration: readString(formData, "duration"),
-    originalKeyNote: readString(formData, "originalKeyNote"),
-    originalKeyMode: readString(formData, "originalKeyMode") || "major",
+    title: readFormText(formData, "title"),
+    artist: readFormText(formData, "artist"),
+    duration: readFormText(formData, "duration"),
+    originalKeyNote: readFormText(formData, "originalKeyNote"),
+    originalKeyMode: readFormText(formData, "originalKeyMode") || "major",
     hasHomeVersion: formData.get("hasHomeVersion") === "on",
-    lyrics: readString(formData, "lyrics"),
-    lastSungDate: readString(formData, "lastSungDate"),
+    lyrics: readFormText(formData, "lyrics"),
+    lastSungDate: readFormText(formData, "lastSungDate"),
   });
 
   if (!parsed.success) {

@@ -1,4 +1,6 @@
-export type KeyMode = "major" | "minor";
+export const KEY_MODES = ["major", "minor"] as const;
+
+export type KeyMode = (typeof KEY_MODES)[number];
 
 export type MusicalKey = {
   note: string;

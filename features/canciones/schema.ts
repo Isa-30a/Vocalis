@@ -3,7 +3,9 @@ import {
   getKeySymbol,
   parseDateInput,
   parseSongDurationInput,
+  UNKNOWN_ARTIST,
 } from "./catalog";
+import { KEY_MODES } from "./types";
 
 const titleSchema = z
   .string()
@@ -15,7 +17,7 @@ const artistSchema = z
   .string()
   .trim()
   .max(200, "El artista no puede superar 200 caracteres.")
-  .transform((value) => value || "Desconocido");
+  .transform((value) => value || UNKNOWN_ARTIST);
 
 const durationSchema = z
   .string()
@@ -33,7 +35,7 @@ const keyNoteSchema = z
   })
   .transform((value) => value || null);
 
-const keyModeSchema = z.enum(["major", "minor"]);
+const keyModeSchema = z.enum(KEY_MODES);
 
 const lyricsSchema = z
   .string()
