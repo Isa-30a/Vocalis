@@ -4,6 +4,7 @@ import {
   getArtistLabel,
   getSongDirectors,
 } from "@features/canciones/catalog";
+import { Toast } from "@/components/ui/Toast";
 import { SongDetail } from "@features/canciones/components/SongDetail";
 import { CHURCH_YOUTUBE_URL } from "@features/canciones/config";
 import { getSongDetail } from "@features/canciones/queries";
@@ -11,6 +12,7 @@ import { getMembers } from "@features/equipo/queries";
 
 type SongPageProps = {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
 export async function generateMetadata({
@@ -33,8 +35,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function SongPage({ params }: SongPageProps) {
-  const { id } = await params;
+export default async function SongPage({
+  params,
+  searchParams,
+}: SongPageProps) {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
+  const showSavedToast = query.saved === "1";
   const [song, members] = await Promise.all([
     getSongDetail(id),
     getMembers(),
@@ -50,15 +56,25 @@ export default async function SongPage({ params }: SongPageProps) {
   const directors = getSongDirectors(song, memberById);
 
   return (
-    <main
-      id="contenido"
-      className="mx-auto w-full max-w-4xl px-4 pb-12 sm:px-6"
-    >
-      <SongDetail
-        song={song}
-        directors={directors}
-        churchYouTubeUrl={CHURCH_YOUTUBE_URL}
-      />
-    </main>
+    <>
+      <main
+        id="contenido"
+        className="mx-auto w-full max-w-4xl px-4 pb-12 sm:px-6"
+      >
+        <SongDetail
+          song={song}
+          directors={directors}
+          churchYouTubeUrl={CHURCH_YOUTUBE_URL}
+        />
+      </main>
+      {showSavedToast ? (
+        <Toast
+          message="Cambios guardados correctamente."
+          variant="success"
+          trigger={`${song.id}:saved`}
+          clearQueryParam="saved"
+        />
+      ) : null}
+    </>
   );
 }
