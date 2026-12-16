@@ -1,4 +1,6 @@
 import { FileText } from "lucide-react";
+import { parseLyrics } from "../lyrics";
+import { LyricsContent } from "./LyricsContent";
 
 type LyricsSectionProps = {
   lyrics: string | null;
@@ -6,6 +8,7 @@ type LyricsSectionProps = {
 
 export function LyricsSection({ lyrics }: LyricsSectionProps) {
   const hasLyrics = Boolean(lyrics?.trim());
+  const blocks = hasLyrics && lyrics ? parseLyrics(lyrics) : [];
 
   return (
     <section
@@ -27,9 +30,7 @@ export function LyricsSection({ lyrics }: LyricsSectionProps) {
         </div>
 
         {hasLyrics ? (
-          <div className="whitespace-pre-wrap break-words text-sm leading-7 text-base-content/80">
-            {lyrics}
-          </div>
+          <LyricsContent blocks={blocks} />
         ) : (
           <p className="text-sm text-base-content/55">
             Todavía no hay letra registrada para esta canción.

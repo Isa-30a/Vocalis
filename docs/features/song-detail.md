@@ -16,12 +16,37 @@ both require a session.
   contains the song.
 - Unknown IDs render the route-level `not-found.tsx`.
 
+## Lyrics format
+
+`features/canciones/lyrics.ts` parses a light markup before rendering:
+
+- `[Verso]`, `[Coro]`, `[Puente]`, etc. start a labelled section.
+- `[Coro] (x2)` or `[Coro] x2` shows the section once with a repeat badge.
+- `[Coro] (repetir)` or `[Coro] (repetir x2)` renders a compact reference that
+  links back to the last section with the same label.
+- Text without headers still renders as plain lyrics, so older values keep
+  working.
+
+Example:
+
+```text
+[Verso] (x2)
+Aquel que nos amó...
+
+[Coro]
+A Jesús, mi Señor...
+
+[Verso] (repetir x2)
+[Coro] (repetir x2)
+```
+
 ## Layout
 
 - Header: back link, edit button, title, artist, original key, duration, the
   home-version badge and the latest “Editado por … · fecha” line when an edit
   exists.
-- Lyrics card: preserves line breaks and wraps long lines.
+- Lyrics card: renders labelled sections, repeat badges and compact
+  references while preserving line breaks and wrapping long lines.
 - Last-sung card: date, whether it came from a manual override or a setlist,
   and the service label when available.
 - Director keys card: every director with their key and optional context.
@@ -45,6 +70,10 @@ the last-sung and director cards share the side column.
   parameter and dismisses itself after a few seconds.
 - The edit form also notifies through toasts when there are no changes
   (info), when validation fails (error) or when a server error occurs.
+- The lyrics card switches between **Editar** and **Vista previa**. The preview
+  uses the same renderer as the detail page and shows a format badge when
+  sections or repeat markers are detected; the textarea stays mounted while
+  hidden so switching modes never discards the lyrics.
 - The automatic last-sung date stays visible while a manual date is entered.
 
 ## YouTube
