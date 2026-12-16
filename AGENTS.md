@@ -11,8 +11,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Workflow
 
 - Never push directly to `main`. Create a feature branch and open a pull request; changes reach `main` only through a PR.
+- Keep PRs small, around 200–400 changed lines. Split larger features into stacked or focused PRs so they are easy to review.
 
 ## Code style
 
+- Use the design system (daisyUI) components and classes directly. Do not build custom replacements for components the design system already provides, and avoid overriding their styles unless there is a concrete reason.
 - Avoid duplication. Extract repeated markup into a component and repeated logic into a helper.
 - Prefer self-explanatory code. Only comment non-obvious decisions or constraints; do not restate what the code already says.

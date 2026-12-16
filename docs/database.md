@@ -11,6 +11,8 @@ binding declared in `cloudflare.config.ts`.
 - `songs` — catalog with the original key, duration, optional lyrics and an
   optional `last_sung_override_at` date.
 - `song_director_keys` — the key each director uses for a song.
+- `song_edit_log` — audit trail for song changes: actor name/email/id, action,
+  changed fields and timestamp.
 - `setlists` and `setlist_items` — service order with the key chosen for it.
   The most recent past `service_at` for a song becomes its last-sung date
   unless the song has a manual override.
