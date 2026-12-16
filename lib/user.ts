@@ -4,6 +4,7 @@ export type UserIdentity = {
 };
 
 export type UserProfile = UserIdentity & {
+  id?: string;
   image?: string | null;
 };
 

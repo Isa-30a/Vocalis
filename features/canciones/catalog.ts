@@ -9,20 +9,28 @@ export type SongDirector = {
 
 export const UNKNOWN_ARTIST = "Desconocido";
 
-const NOTE_ORDER = [
-  "Do",
-  "Do#",
-  "Re",
-  "Re#",
-  "Mi",
-  "Fa",
-  "Fa#",
-  "Sol",
-  "Sol#",
-  "La",
-  "La#",
-  "Si",
-];
+export const MUSICAL_KEY_OPTIONS = [
+  { note: "Do", symbol: "C" },
+  { note: "Do#", symbol: "C#" },
+  { note: "Re", symbol: "D" },
+  { note: "Re#", symbol: "D#" },
+  { note: "Mi", symbol: "E" },
+  { note: "Fa", symbol: "F" },
+  { note: "Fa#", symbol: "F#" },
+  { note: "Sol", symbol: "G" },
+  { note: "Sol#", symbol: "G#" },
+  { note: "La", symbol: "A" },
+  { note: "La#", symbol: "A#" },
+  { note: "Si", symbol: "B" },
+] as const;
+
+const NOTE_ORDER: string[] = MUSICAL_KEY_OPTIONS.map((key) => key.note);
+
+export function getKeySymbol(note: string): string | null {
+  return (
+    MUSICAL_KEY_OPTIONS.find((key) => key.note === note)?.symbol ?? null
+  );
+}
 
 const titleCollator = new Intl.Collator("es", { sensitivity: "base" });
 
@@ -61,6 +69,64 @@ export function getYouTubeSearchUrl(title: string, artist: string): string {
   const query = artist === UNKNOWN_ARTIST ? title : `${title} ${artist}`;
 
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+}
+
+export function formatSongDurationInput(seconds: number): string {
+  if (seconds <= 0) {
+    return "";
+  }
+
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+
+  return `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`;
+}
+
+export function parseSongDurationInput(value: string): number | null {
+  const trimmed = value.trim();
+
+  if (!trimmed) {
+    return 0;
+  }
+
+  const match = trimmed.match(/^(\d{1,3}):([0-5]\d)$/);
+
+  if (!match) {
+    return null;
+  }
+
+  const total = Number(match[1]) * 60 + Number(match[2]);
+
+  return total <= 86_400 ? total : null;
+}
+
+export function formatDateInput(timestamp: number): string {
+  return new Date(timestamp).toISOString().slice(0, 10);
+}
+
+export function parseDateInput(
+  value: string,
+): { valid: true; timestamp: number | null } | { valid: false } {
+  const trimmed = value.trim();
+
+  if (!trimmed) {
+    return { valid: true, timestamp: null };
+  }
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    return { valid: false };
+  }
+
+  const date = new Date(`${trimmed}T12:00:00.000Z`);
+
+  if (
+    Number.isNaN(date.getTime()) ||
+    date.toISOString().slice(0, 10) !== trimmed
+  ) {
+    return { valid: false };
+  }
+
+  return { valid: true, timestamp: date.getTime() };
 }
 
 export function getSongDirectors(

@@ -6,9 +6,15 @@ import {
   setlists,
   songAudio,
   songDirectorKeys,
+  songEditLog,
   songs,
 } from "@/db/schema";
-import type { LastSungInfo, Song, SongDetail } from "./types";
+import type {
+  LastSungInfo,
+  Song,
+  SongDetail,
+  SongEditSummary,
+} from "./types";
 
 type SongRow = typeof songs.$inferSelect;
 type DirectorKeyRow = typeof songDirectorKeys.$inferSelect;
@@ -125,6 +131,30 @@ async function getLastSung(
   };
 }
 
+async function getLastSongEdit(
+  songId: string,
+): Promise<SongEditSummary | null> {
+  const db = getDb();
+  const [edit] = await db
+    .select({
+      actorName: songEditLog.actorName,
+      createdAt: songEditLog.createdAt,
+    })
+    .from(songEditLog)
+    .where(eq(songEditLog.songId, songId))
+    .orderBy(desc(songEditLog.createdAt), desc(songEditLog.id))
+    .limit(1);
+
+  if (!edit) {
+    return null;
+  }
+
+  return {
+    ...edit,
+    createdAt: edit.createdAt.getTime(),
+  };
+}
+
 export const getSongDetail = cache(
   async (id: string): Promise<SongDetail | null> => {
     const record = await loadSongRecord(id);
@@ -133,12 +163,17 @@ export const getSongDetail = cache(
       return null;
     }
 
-    const lastSung = await getLastSung(id, record.row.lastSungOverrideAt);
+    const [lastSung, lastEdit] = await Promise.all([
+      getLastSung(id, record.row.lastSungOverrideAt),
+      getLastSongEdit(id),
+    ]);
 
     return {
       ...toSong(record.row, record.directorKeys),
       lyrics: record.row.lyrics,
       lastSung,
+      lastSungOverrideAt: record.row.lastSungOverrideAt?.getTime() ?? null,
+      lastEdit,
     };
   },
 );

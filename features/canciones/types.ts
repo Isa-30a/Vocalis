@@ -1,4 +1,6 @@
-export type KeyMode = "major" | "minor";
+export const KEY_MODES = ["major", "minor"] as const;
+
+export type KeyMode = (typeof KEY_MODES)[number];
 
 export type MusicalKey = {
   note: string;
@@ -29,9 +31,16 @@ export type LastSungInfo = {
   setlistId?: string;
 };
 
+export type SongEditSummary = {
+  actorName: string;
+  createdAt: number;
+};
+
 export type SongDetail = Song & {
   lyrics: string | null;
   lastSung: LastSungInfo | null;
+  lastSungOverrideAt: number | null;
+  lastEdit: SongEditSummary | null;
 };
 
 export type SongSummary = Pick<

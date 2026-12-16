@@ -22,6 +22,13 @@
       "when": 1796961319489,
       "tag": "0002_update_a_jesus_metadata",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797285293074,
+      "tag": "0003_fixed_turbo",
+      "breakpoints": true
     }
   ]
 }

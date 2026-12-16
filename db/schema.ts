@@ -86,6 +86,31 @@ export const songs = sqliteTable(
   ],
 );
 
+export const songEditLog = sqliteTable(
+  "song_edit_log",
+  {
+    id: text("id")
+      .primaryKey()
+      .default(sql`(lower(hex(randomblob(16))))`),
+    songId: text("song_id")
+      .notNull()
+      .references(() => songs.id, { onDelete: "cascade" }),
+    actorId: text("actor_id"),
+    actorName: text("actor_name").notNull(),
+    actorEmail: text("actor_email"),
+    action: text("action").notNull(),
+    details: text("details"),
+    createdAt,
+  },
+  (table) => [
+    index("song_edit_log_song_created_idx").on(
+      table.songId,
+      table.createdAt,
+    ),
+    index("song_edit_log_actor_idx").on(table.actorId),
+  ],
+);
+
 export const songDirectorKeys = sqliteTable(
   "song_director_keys",
   {
