@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useMemo, useState } from "react";
 import Link from "next/link";
-import { Save, X } from "lucide-react";
+import { Eye, Pencil, Save, X } from "lucide-react";
 import { Toast, type ToastVariant } from "@/components/ui/Toast";
 import { updateSongAction } from "../actions";
 import {
@@ -12,7 +12,9 @@ import {
   MUSICAL_KEY_OPTIONS,
 } from "../catalog";
 import { INITIAL_FORM_STATE } from "../form-state";
+import { parseLyrics } from "../lyrics";
 import type { SongDetail } from "../types";
+import { LyricsContent } from "./LyricsContent";
 
 type FieldErrorProps = {
   id: string;
@@ -31,6 +33,28 @@ function FieldError({ id, message }: FieldErrorProps) {
   );
 }
 
+type LyricsMode = "edit" | "preview";
+
+const LYRICS_MODE_OPTIONS = [
+  {
+    value: "edit",
+    label: "Editar",
+    icon: Pencil,
+    controls: "lyrics-panel-edit",
+  },
+  {
+    value: "preview",
+    label: "Vista previa",
+    icon: Eye,
+    controls: "lyrics-panel-preview",
+  },
+] as const satisfies ReadonlyArray<{
+  value: LyricsMode;
+  label: string;
+  icon: typeof Pencil;
+  controls: string;
+}>;
+
 type SongEditFormProps = {
   song: SongDetail;
 };
@@ -41,6 +65,14 @@ export function SongEditForm({ song }: SongEditFormProps) {
     INITIAL_FORM_STATE,
   );
   const [lyrics, setLyrics] = useState(song.lyrics ?? "");
+  const [lyricsMode, setLyricsMode] = useState<LyricsMode>("edit");
+  const previewBlocks = useMemo(
+    () => (lyrics.trim() ? parseLyrics(lyrics) : []),
+    [lyrics],
+  );
+  const hasCompactFormat = previewBlocks.some(
+    (block) => block.kind !== "text",
+  );
   const fieldErrors = state.fieldErrors ?? {};
   const toastVariant: ToastVariant =
     state.status === "error"
@@ -209,7 +241,44 @@ export function SongEditForm({ song }: SongEditFormProps) {
             Letra
           </h2>
 
-          <div className="space-y-3">
+          <div
+            role="tablist"
+            aria-label="Modo de la letra"
+            className="tabs tabs-border"
+          >
+            {LYRICS_MODE_OPTIONS.map((option) => {
+              const Icon = option.icon;
+              const active = option.value === lyricsMode;
+
+              return (
+                <button
+                  key={option.value}
+                  id={`lyrics-tab-${option.value}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  aria-controls={option.controls}
+                  onClick={() => setLyricsMode(option.value)}
+                  className={active ? "tab tab-active gap-1.5" : "tab gap-1.5"}
+                >
+                  <Icon
+                    className="h-3.5 w-3.5"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            id="lyrics-panel-edit"
+            role="tabpanel"
+            aria-labelledby="lyrics-tab-edit"
+            hidden={lyricsMode !== "edit"}
+            className="space-y-3"
+          >
             <textarea
               id="song-lyrics"
               name="lyrics"
@@ -245,6 +314,41 @@ export function SongEditForm({ song }: SongEditFormProps) {
                 </li>
               </ul>
             </details>
+          </div>
+
+          <div
+            id="lyrics-panel-preview"
+            role="tabpanel"
+            aria-labelledby="lyrics-tab-preview"
+            hidden={lyricsMode !== "preview"}
+            className="space-y-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-base-content/55">
+                Vista previa de la letra
+              </p>
+              <span
+                className={
+                  hasCompactFormat
+                    ? "badge badge-primary badge-sm text-[10px]"
+                    : "badge badge-ghost badge-sm text-[10px]"
+                }
+              >
+                {hasCompactFormat
+                  ? "Formato compacto detectado"
+                  : "Texto plano"}
+              </span>
+            </div>
+
+            {previewBlocks.length > 0 ? (
+              <div className="rounded-2xl border border-base-300 bg-base-200/40 p-3 sm:p-4">
+                <LyricsContent blocks={previewBlocks} />
+              </div>
+            ) : (
+              <p className="rounded-2xl border border-dashed border-base-300 px-4 py-8 text-center text-sm text-base-content/55">
+                Todavía no hay letra para previsualizar.
+              </p>
+            )}
           </div>
 
           <FieldError id="song-lyrics-error" message={fieldErrors.lyrics} />
